@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>$(AvsCurrentTargetFramework);$(AvsLegacyTargetFrameworks)</TargetFrameworks>
   </PropertyGroup>
@@ -31,4 +31,12 @@
     <None Remove="BareMinimum.ttf" />
     <EmbeddedResource Include="BareMinimum.ttf" />
   </ItemGroup>
+  <!-- Refresh the sibling application's local package once per multi-target rebuild. -->
+  <PropertyGroup>
+    <HeadlessLocalPackageScript>$(MSBuildThisFileDirectory)..\..\..\..\RYSYRSHARP\scripts\PackAvaloniaHeadless.ps1</HeadlessLocalPackageScript>
+  </PropertyGroup>
+  <Target Name="RefreshHeadlessLocalPackage" AfterTargets="Rebuild"
+          Condition="'$(IsCrossTargetingBuild)' == 'true' And '$(DesignTimeBuild)' != 'true' And '$(HeadlessPublishLocalPackage)' != 'false' And Exists('$(HeadlessLocalPackageScript)')">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(HeadlessLocalPackageScript)&quot; -ForkPath &quot;$(MSBuildThisFileDirectory)..\..\..&quot; -UpdateConsumer" />
+  </Target>
 </Project>
